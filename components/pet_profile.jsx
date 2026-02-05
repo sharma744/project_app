@@ -30,9 +30,9 @@ export default function Pet({navigation}) {
     setanm(true)
     let formdata=new FormData();
     setanm(true)
-    let mail=await AsyncStorage.getItem("email");
+    let token=await AsyncStorage.getItem("token");
     formdata.append("form",JSON.stringify(form))
-    formdata.append("email",mail)
+    formdata.append("token",token)
     formdata.append("image",{
       uri:form.image,
       type:"image/png",
@@ -106,7 +106,7 @@ export default function Pet({navigation}) {
   <View style={styles.pickerWrapper}>
   <Picker
     selectedValue={form.gen}
-    onValueChange={(value) => change("gen", value)}
+    onValueChange={(text) => change("gen",text)}
     style={styles.picker}
     dropdownIconColor="#555"
   >

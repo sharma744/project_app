@@ -9,33 +9,21 @@ export default function Data({navigation}) {
     const [usr_image,setusrimg]=useState("")
     useEffect(()=>{
     let apicall=async()=>{
-        let usrid=await AsyncStorage.getItem("email")
+        let usrid=await AsyncStorage.getItem("token")
         let data=await fetch(`http://10.0.2.2:3000/data?usr=${usrid}`)
         const dt=await data.json()
         console.log(dt)
         setdata(dt)
-        let ptimg=await RNFS.exists(dt.pet.src)
-        console.log(ptimg)
-    if(ptimg){
-        console.log("setting src")
-        setptimg(dt.pet.src)
-    }
-    else{
-        console.log("setting uri")
-       setptimg(dt.pet.uri)
-    }
-    let usrimg=await RNFS.exists(dt.user.src)
-    if(usrimg){
-        setusrimg(dt.user.src)
-    }
-    else{
-        setusrimg(dt.user.uri)
-    }
+        const ptimg = await RNFS.exists(dt.pet.src);
+        setptimg(ptimg ? dt.pet.src : dt.pet.uri);
+    
+        const usrimg = await RNFS.exists(dt.user.src);
+        setusrimg(usrimg ? dt.user.src : dt.user.uri);
     navigation.setOptions({
       headerLeft: () => (
         <TouchableOpacity onPress={()=>{navigation.navigate("user")}}>
         <Image
-          source={{ uri: usr_image }}
+          source={{ uri:usr_image}}
           style={{ width: 40, height: 40, borderRadius: 20, marginLeft: 10 }}
         />
         </TouchableOpacity>

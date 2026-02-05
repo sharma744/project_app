@@ -28,11 +28,11 @@ export default function User({navigation}) {
        }
        setanm(true)
     let formdata=new FormData();
-    let mail=await AsyncStorage.getItem("email");
+    let token=await AsyncStorage.getItem("token");
     console.log("uri is "+form.image)
     console.log(form.name)
     formdata.append("form",JSON.stringify(form))
-    formdata.append("email",mail)
+    formdata.append("token",token)
     formdata.append("image",{
       uri:form.image,
       type:"image/png",

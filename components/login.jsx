@@ -11,11 +11,12 @@ export default function Login({navigation}) {
     let [sbt,setsbt]=useState(true)
     let apicall=async()=>{
       if(gmail==""){
-           Toast.show({type:error,text1:"please fill the email"})
+           Toast.show({type:"error",text1:"please fill the email"})
            return
       }
       if(pass==""){
-        Toast.show({type:error,text:"plase fill the password"})
+        Toast.show({type:"error",text:"plase fill the password"})
+        return
       }
       try{
       let snd=await fetch("http://10.0.2.2:3000/otp",{

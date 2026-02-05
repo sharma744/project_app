@@ -6,16 +6,22 @@ import Toast from 'react-native-toast-message';
 export default function Otp({route,navigation}){
     let {gmail,pass,type}=route.params;
     useEffect(()=>{
-        Toast.show({type:"success",text1:"otp send succesfully"})
-    })
-    const [otp,setotp]=useState(0)
+        Toast.show({type:"success",text1:"please enter otp"})
+    },[])
+    const [otp,setotp]=useState("")
     let apicall=async()=>{
         try{
             let txt;
-            if (!pass) return Toast.show({ type: "error", text1: "Please enter password" });
-            if (!gmail) return Toast.show({ type: "error", text1: "Please enter email" });
+            if (!pass){
+              Toast.show({ type: "error", text1: "Please enter password" }) 
+              return
+            }
+            if (!gmail){
+              Toast.show({ type: "error", text1: "Please enter email" }) 
+              return 
+            }
             else{
-        let data=await fetch(`http://10.0.2.2:3000/${type}`,{
+        let data=await fetch(`http://10.0.2.2:3000/auth/${type}`,{
             method:"POST",
             headers:{
                 "Content-type":"application/json"
@@ -28,33 +34,35 @@ export default function Otp({route,navigation}){
         })
         txt=await data.text();
     }
-   let typ;
-   let flag=0;
-      if(txt.match("error")){
-         typ="error"
-         flag=1;
-      }
-      else{
-        typ="error"
+    let success = true;
+    let toastType = "success";
+
+    if (txt.toLowerCase().includes("error")) {
+      success = false;
+      toastType = "error";
+    }
+
+    Toast.show({
+      type: toastType,
+      text1: txt,
+    });
+
+    if (success) {
+      let nextScreen;
+
+      if (type === "signup") {
+        nextScreen = "login";
+      } 
+      else if (type === "login") {
+        await AsyncStorage.setItem("token", txt);
+        nextScreen = "user";
       }
 
-        Toast.show({type:typ,
-            text1:txt
-        })
-        if(flag==0){
-            let nm;
-            if(type=="signup"){
-               nm="login"
-            }
-            else if(type=="login"){
-              await AsyncStorage.setItem("token",txt)
-                nm="user"
-            }
-            navigation.reset({
-                index:0,
-                routes:[{name:nm}]
-              })
-        }
+      navigation.reset({
+        index: 0,
+        routes: [{ name: nextScreen }],
+      });
+    }
     }catch(err){
         console.log(err);
     }
@@ -66,7 +74,6 @@ export default function Otp({route,navigation}){
             <TextInput
               placeholder="Enter OTP"
               style={styles.input}
-              value={otp}
               onChangeText={setotp}
             />
        <Toast/>
