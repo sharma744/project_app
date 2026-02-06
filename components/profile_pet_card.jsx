@@ -7,6 +7,7 @@ export default function Data({navigation}) {
     const [data,setdata]=useState(null)
     const [pet_image,setptimg]=useState("")
     const [usr_image,setusrimg]=useState("")
+    let [load,setload]=useState(false)
     useEffect(()=>{
     let apicall=async()=>{
         let usrid=await AsyncStorage.getItem("token")
@@ -14,16 +15,23 @@ export default function Data({navigation}) {
         const dt=await data.json()
         console.log(dt)
         setdata(dt)
+        if(dt.user==null){
+          navigation.navigate("user")
+          return;
+        }
+        setload(true)
         const ptimg = await RNFS.exists(dt.pet.src);
-        setptimg(ptimg ? dt.pet.src : dt.pet.uri);
+       let petimage=ptimg ? dt.pet.src : dt.pet.uri
+        setptimg(petimage);
     
         const usrimg = await RNFS.exists(dt.user.src);
-        setusrimg(usrimg ? dt.user.src : dt.user.uri);
+        let usrimage=usrimg ? dt.user.src : dt.user.uri
+        setusrimg(usrimage);
     navigation.setOptions({
       headerLeft: () => (
         <TouchableOpacity onPress={()=>{navigation.navigate("user")}}>
         <Image
-          source={{ uri:usr_image}}
+          source={{ uri:usrimage}}
           style={{ width: 40, height: 40, borderRadius: 20, marginLeft: 10 }}
         />
         </TouchableOpacity>
@@ -35,7 +43,8 @@ export default function Data({navigation}) {
 },[])
   return (
     <View style={{flex:1,justifyContent:"center",alignItems:"center"}}>
-         {data!=null?(
+         {!load?
+          <ActivityIndicator size="large" animating={true}></ActivityIndicator>:(
             <>
         <View style={styles.card}>
           {/* USER SECTION */}
@@ -66,11 +75,11 @@ export default function Data({navigation}) {
     
             <View style={styles.row}>
               <Text style={styles.tag}>Age: {data.pet.age}</Text>
-              <Text style={styles.tag}>Gender: {data.pet.gen}</Text>
+              <Text style={styles.tag}>Gender: {data.pet.gender}</Text>
             </View>
     
             <View style={styles.row}>
-              <Text style={styles.tag}>Weight: {data.pet.wt} kg</Text>
+              <Text style={styles.tag}>Weight: {data.pet.weight} kg</Text>
               <Text style={styles.tag}>
                 Vaccinated: {data.pet.vacc ? "Yes" : "No"}
               </Text>
@@ -79,7 +88,7 @@ export default function Data({navigation}) {
     
         </View>
         </>
-        ):<ActivityIndicator size="large" animating={true} color="#fff"></ActivityIndicator>}
+        )}
         </View>
       )
     }
@@ -90,13 +99,15 @@ export default function Data({navigation}) {
           backgroundColor: "#fff",
           borderRadius: 20,
           padding:20,
-          elevation: 6, // Android shadow
+          elevation: 6,
         },
       
         section: {
+          width: "100%",      
           alignItems: "center",
           marginBottom: 10,
         },
+        
       
         userImage: {
           width: 100,
@@ -139,15 +150,21 @@ export default function Data({navigation}) {
           flexDirection: "row",
           justifyContent: "space-between",
           width: "100%",
+          alignSelf: "stretch", 
           marginVertical: 4,
         },
-      
         tag: {
           backgroundColor: "#f1f1f1",
-          paddingVertical: 4,
+          paddingVertical: 6,
           paddingHorizontal: 10,
           borderRadius: 10,
           fontSize: 13,
+          color: "#000",
+          flex: 1,              
+          textAlign: "center",  
+          marginHorizontal: 4,  
         },
+        
+        
       });
       

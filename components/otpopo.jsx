@@ -3,11 +3,10 @@ import React from 'react'
 import {useState,useEffect} from "react"
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
+import { ActivityIndicator } from 'react-native/types_generated/index';
 export default function Otp({route,navigation}){
     let {gmail,pass,type}=route.params;
-    useEffect(()=>{
-        Toast.show({type:"success",text1:"please enter otp"})
-    },[])
+    let [load,setload]=useState(false)
     const [otp,setotp]=useState("")
     let apicall=async()=>{
         try{
@@ -49,13 +48,13 @@ export default function Otp({route,navigation}){
 
     if (success) {
       let nextScreen;
-
+      let txt_1=txt.split("!")[1]
       if (type === "signup") {
         nextScreen = "login";
       } 
       else if (type === "login") {
-        await AsyncStorage.setItem("token", txt);
-        nextScreen = "user";
+        await AsyncStorage.setItem("token", txt_1);
+        nextScreen = "data"
       }
 
       navigation.reset({
@@ -67,6 +66,9 @@ export default function Otp({route,navigation}){
         console.log(err);
     }
     }
+    useEffect(()=>{
+      Toast.show({type:"success",text1:"please enter otp"})
+  },[])
     return (
         <View style={styles.container}>
           <View style={styles.box}>

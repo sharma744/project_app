@@ -5,7 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage"
 export default function Intro({navigation}) {
   useEffect(()=>{
      
-     setTimeout(async()=>{
+     let timer=setTimeout(async()=>{
        let token=await AsyncStorage.getItem("token");
        if(!token){
         navigation.reset({
@@ -21,6 +21,7 @@ export default function Intro({navigation}) {
        }
       
      },5000)
+     return () => clearTimeout(timer);
   },[])
   return (
     <View style={styles.container}>

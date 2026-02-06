@@ -8,6 +8,7 @@ import { Picker } from '@react-native-picker/picker';
 export default function Pet({navigation}) {
   const [form, setform] = useState({petnm:"",breed:"",gen:"male",wt:0,vacc:false,age:0,image:""});
   const [anm,setanm]=useState(false)
+  const[load,setload]=useState(false)
   let showtst=(txt)=>{
     let tok=txt.includes("error")
     let typ;
